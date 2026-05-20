@@ -1,16 +1,38 @@
-# 🎵 StageCraft — Musical Events Admin Backend
+# 🎵 PulseTix — Musical Events Admin Backend
 
 <p align="center">
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=FastAPI&logoColor=white" alt="FastAPI Badge" />
-  <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=Supabase&logoColor=white" alt="Supabase Badge" />
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=Python&logoColor=white" alt="Python Badge" />
-  <img src="https://img.shields.io/badge/Google_OAuth-4285F4?style=for-the-badge&logo=Google&logoColor=white" alt="Google OAuth Badge" />
-  <img src="https://img.shields.io/badge/Jinja2-B41717?style=for-the-badge&logo=Jinja&logoColor=white" alt="Jinja2 Badge" />
+  <a href="https://fastapi.tiangolo.com" target="_blank" rel="noreferrer">
+    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/fastapi/fastapi-original.svg" alt="FastAPI" width="50" height="50" style="margin: 0 10px;"/>
+  </a>
+  <a href="https://supabase.com" target="_blank" rel="noreferrer">
+    <img src="https://cdn.simpleicons.org/supabase/3ECF8E" alt="Supabase" width="50" height="50" style="margin: 0 10px;"/>
+  </a>
+  <a href="https://www.python.org" target="_blank" rel="noreferrer">
+    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="Python" width="50" height="50" style="margin: 0 10px;"/>
+  </a>
+  <a href="https://google.com" target="_blank" rel="noreferrer">
+    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/googlecloud/googlecloud-original.svg" alt="Google Cloud" width="50" height="50" style="margin: 0 10px;"/>
+  </a>
+  <a href="https://jinja.palletsprojects.com" target="_blank" rel="noreferrer">
+    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jinja/jinja-original.svg" alt="Jinja2" width="50" height="50" style="margin: 0 10px;"/>
+  </a>
+  <a href="https://www.chartjs.org" target="_blank" rel="noreferrer">
+    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/chartjs/chartjs-original.svg" alt="Chart.js" width="50" height="50" style="margin: 0 10px;"/>
+  </a>
+</p>
+
+<p align="center">
+  <b>FastAPI</b> &nbsp;•&nbsp;
+  <b>Supabase (PostgreSQL)</b> &nbsp;•&nbsp;
+  <b>Python</b> &nbsp;•&nbsp;
+  <b>Google OAuth</b> &nbsp;•&nbsp;
+  <b>Jinja2 Templates</b> &nbsp;•&nbsp;
+  <b>Chart.js</b>
 </p>
 
 ---
 
-**StageCraft** is a feature-rich, high-performance FastAPI administration backend designed for managing musical events, supervising ticket sales, and analyzing revenues. It features a responsive Jinja2 admin panel powered by Chart.js, robust Google OAuth login access control, and integrates seamlessly with Supabase for real-time Postgres storage.
+**PulseTix** is a feature-rich, high-performance FastAPI administration backend designed for managing musical events, supervising ticket sales, and analyzing revenues. It features a responsive Jinja2 admin panel powered by Chart.js, robust Google OAuth login access control, and integrates seamlessly with Supabase for real-time Postgres storage.
 
 ---
 
@@ -147,7 +169,7 @@ Your server will boot at `http://localhost:8000`. You can visit:
 
 ## 🛜 Cloud Deployment via Google Colab
 
-If you want to host StageCraft quickly online for demo purposes:
+If you want to host PulseTix quickly online for demo purposes:
 1. Open the [colab_runner.ipynb](file:///c:/Users/lithi/OneDrive/Intersteller/Documents/CodeZela%20Demo/musical-events-backend/colab_runner.ipynb) file inside Google Colab.
 2. Fill your environment variables directly into **Cell 3**.
 3. Execute the playbook.

@@ -1,5 +1,5 @@
 -- ============================================================
--- StageCraft — Supabase Schema
+-- PulseTix — Supabase Schema
 -- Run this in your Supabase project SQL editor
 -- ============================================================
 

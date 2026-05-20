@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>{% block title %}StageCraft Admin{% endblock %}</title>
+  <title>{% block title %}PulseTix Admin{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -345,7 +345,7 @@
 <body>
   {% if admin is defined and admin %}
   <aside class="sidebar">
-    <div class="sidebar-logo">Stage<span>Craft</span></div>
+    <div class="sidebar-logo">Pulse<span>Tix</span></div>
     <nav>
       <a href="/admin/dashboard" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
         <span class="nav-icon">◈</span> Dashboard
