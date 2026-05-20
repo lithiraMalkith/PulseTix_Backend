@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+
+{% block title %}Dashboard — StageCraft Admin{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;">
+  <div>
+    <div class="page-title">Dashboard</div>
+    <div class="page-subtitle">Overview of all musical events and sales</div>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('create')">+ Add Event</button>
+</div>
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+  <div class="stat-card green">
+    <div class="stat-icon">♫</div>
+    <div class="stat-label">Total Events</div>
+    <div class="stat-value">{{ total_events }}</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon">🎟</div>
+    <div class="stat-label">Tickets Sold</div>
+    <div class="stat-value">{{ total_sold }}</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-icon">$</div>
+    <div class="stat-label">Total Revenue</div>
+    <div class="stat-value">${{ "%.2f"|format(total_revenue) }}</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon">◉</div>
+    <div class="stat-label">Avg Occupancy</div>
+    <div class="stat-value">
+      {% if events %}
+        {{ "%.0f"|format(events | map(attribute='occupancy') | list | sum / events|length) }}%
+      {% else %}0%{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+{% if events %}
+<div class="charts-grid">
+  <div class="chart-card">
+    <div class="chart-title">Tickets Sold per Event</div>
+    <canvas id="ticketsChart" height="180"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Revenue per Event</div>
+    <canvas id="revenueChart" height="180"></canvas>
+  </div>
+</div>
+{% endif %}
+
+<!-- Events Table -->
+<div class="table-card" id="events">
+  <div class="table-header">
+    <div class="table-title">All Events</div>
+    <span style="font-size:13px;color:var(--muted);">{{ events|length }} event{{ 's' if events|length != 1 }}</span>
+  </div>
+  {% if events %}
+  <table>
+    <thead>
+      <tr>
+        <th>Event</th>
+        <th>Date</th>
+        <th>Venue / City</th>
+        <th>Price</th>
+        <th>Tickets</th>
+        <th>Revenue</th>
+        <th>Occupancy</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ev in events %}
+      <tr>
+        <td>
+          <div style="font-weight:500;">{{ ev.title }}</div>
+          <div style="font-size:12px;color:var(--muted);">{{ ev.category }}</div>
+        </td>
+        <td>
+          <div>{{ ev.date }}</div>
+          <div style="font-size:12px;color:var(--muted);">{{ ev.time }}</div>
+        </td>
+        <td>
+          <div>{{ ev.venue }}</div>
+          <div style="font-size:12px;color:var(--muted);">{{ ev.city }}</div>
+        </td>
+        <td style="font-weight:600;">${{ "%.2f"|format(ev.price) }}</td>
+        <td>{{ ev.tickets_sold }} / {{ ev.total_tickets }}</td>
+        <td style="color:var(--accent);font-weight:600;">${{ "%.2f"|format(ev.revenue) }}</td>
+        <td>
+          {% set occ = ev.occupancy %}
+          <div class="occ-pill" style="
+            background: {% if occ >= 80 %}rgba(255,107,107,0.15){% elif occ >= 50 %}rgba(200,240,96,0.12){% else %}rgba(112,112,160,0.15){% endif %};
+            color: {% if occ >= 80 %}var(--accent3){% elif occ >= 50 %}var(--accent){% else %}var(--muted){% endif %};
+          ">{{ occ }}%</div>
+          <div class="progress-bar" style="width:80px;margin-top:4px;">
+            <div class="progress-fill" style="width:{{ occ }}%;background:{% if occ >= 80 %}var(--accent3){% elif occ >= 50 %}var(--accent){% else %}var(--muted){% endif %};"></div>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a href="/admin/events/{{ ev.id }}" class="btn btn-ghost btn-sm">View</a>
+            <button class="btn btn-ghost btn-sm" onclick="openEdit({{ ev | tojson | safe }})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDelete('{{ ev.id }}','{{ ev.title }}')">Delete</button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <h3>No events yet</h3>
+    <p>Click "Add Event" to create your first musical event.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── Create / Edit Modal ── -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Add New Event</div>
+    <div class="form-grid" id="eventForm">
+      <div class="form-group full">
+        <label>Title</label>
+        <input type="text" id="f_title" placeholder="e.g. Midnight Jazz Festival">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="f_date">
+      </div>
+      <div class="form-group">
+        <label>Time</label>
+        <input type="time" id="f_time">
+      </div>
+      <div class="form-group">
+        <label>Venue</label>
+        <input type="text" id="f_venue" placeholder="e.g. Grand Theatre">
+      </div>
+      <div class="form-group">
+        <label>City</label>
+        <input type="text" id="f_city" placeholder="e.g. New York">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="f_category">
+          <option value="Jazz">Jazz</option>
+          <option value="Classical">Classical</option>
+          <option value="Rock">Rock</option>
+          <option value="Pop">Pop</option>
+          <option value="Electronic">Electronic</option>
+          <option value="Hip-Hop">Hip-Hop</option>
+          <option value="Folk">Folk</option>
+          <option value="World">World</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Price ($)</label>
+        <input type="number" id="f_price" min="0" step="0.01" placeholder="49.99">
+      </div>
+      <div class="form-group">
+        <label>Total Tickets</label>
+        <input type="number" id="f_total_tickets" min="1" placeholder="200">
+      </div>
+      <div class="form-group full">
+        <label>Image URL</label>
+        <input type="url" id="f_image" placeholder="https://...">
+      </div>
+      <div class="form-group full">
+        <label>Description</label>
+        <textarea id="f_description" rows="3" placeholder="Describe the event..."></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Lineup (comma-separated)</label>
+        <input type="text" id="f_lineup" placeholder="Artist 1, Artist 2, Artist 3">
+      </div>
+    </div>
+    <div class="form-actions" style="margin-top:20px;">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitEvent()">Create Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Delete Confirm Modal ── -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-title" style="color:var(--accent3);">Delete Event</div>
+    <p style="color:var(--muted);margin-bottom:20px;font-size:14px;">
+      Are you sure you want to delete <strong id="deleteEventName" style="color:var(--text);"></strong>? All associated tickets will also be deleted.
+    </p>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('deleteModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-danger" onclick="doDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // ─── Chart Data ───────────────────────────────────────────────────────────
+  const events = {{ events | tojson | safe }};
+
+  const chartDefaults = {
+    font: { family: "'DM Sans', sans-serif" },
+    color: '#7070a0',
+  };
+
+  Chart.defaults.color = '#7070a0';
+  Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+  if (events.length > 0) {
+    const labels = events.map(e => e.title.length > 18 ? e.title.slice(0,18)+'…' : e.title);
+
+    // Tickets Chart
+    new Chart(document.getElementById('ticketsChart'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Sold',
+          data: events.map(e => e.tickets_sold),
+          backgroundColor: 'rgba(200,240,96,0.7)',
+          borderColor: '#c8f060',
+          borderWidth: 1,
+          borderRadius: 4,
+        }, {
+          label: 'Remaining',
+          data: events.map(e => e.total_tickets - e.tickets_sold),
+          backgroundColor: 'rgba(42,42,56,0.8)',
+          borderColor: '#2a2a38',
+          borderWidth: 1,
+          borderRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: true } },
+        scales: {
+          x: { stacked: true, grid: { color: '#1a1a24' }, ticks: { color: '#7070a0' } },
+          y: { stacked: true, grid: { color: '#1a1a24' }, ticks: { color: '#7070a0' } },
+        }
+      }
+    });
+
+    // Revenue Chart
+    new Chart(document.getElementById('revenueChart'), {
+      type: 'doughnut',
+      data: {
+        labels,
+        datasets: [{
+          data: events.map(e => e.revenue || 0),
+          backgroundColor: [
+            'rgba(200,240,96,0.8)',
+            'rgba(124,111,247,0.8)',
+            'rgba(96,200,240,0.8)',
+            'rgba(255,107,107,0.8)',
+            'rgba(255,200,100,0.8)',
+            'rgba(150,240,180,0.8)',
+          ],
+          borderColor: '#09090f',
+          borderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'right', labels: { boxWidth: 12, padding: 12 } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` $${ctx.parsed.toFixed(2)}`
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // ─── Modal helpers ────────────────────────────────────────────────────────
+  let editingId = null;
+
+  function openModal(mode, ev = null) {
+    editingId = null;
+    document.getElementById('modalTitle').textContent = 'Add New Event';
+    document.getElementById('submitBtn').textContent = 'Create Event';
+    clearForm();
+    document.getElementById('eventModal').classList.add('open');
+  }
+
+  function openEdit(ev) {
+    editingId = ev.id;
+    document.getElementById('modalTitle').textContent = 'Edit Event';
+    document.getElementById('submitBtn').textContent = 'Save Changes';
+    document.getElementById('f_title').value = ev.title || '';
+    document.getElementById('f_date').value = ev.date || '';
+    document.getElementById('f_time').value = ev.time || '';
+    document.getElementById('f_venue').value = ev.venue || '';
+    document.getElementById('f_city').value = ev.city || '';
+    document.getElementById('f_category').value = ev.category || 'Jazz';
+    document.getElementById('f_price').value = ev.price || '';
+    document.getElementById('f_total_tickets').value = ev.total_tickets || '';
+    document.getElementById('f_image').value = ev.image || '';
+    document.getElementById('f_description').value = ev.description || '';
+    document.getElementById('f_lineup').value = (ev.lineup || []).join(', ');
+    document.getElementById('eventModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('eventModal').classList.remove('open');
+    editingId = null;
+  }
+
+  function clearForm() {
+    ['f_title','f_date','f_time','f_venue','f_city','f_price',
+     'f_total_tickets','f_image','f_description','f_lineup'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  async function submitEvent() {
+    const lineup = document.getElementById('f_lineup').value
+      .split(',').map(s => s.trim()).filter(Boolean);
+
+    const payload = {
+      title: document.getElementById('f_title').value,
+      date: document.getElementById('f_date').value,
+      time: document.getElementById('f_time').value,
+      venue: document.getElementById('f_venue').value,
+      city: document.getElementById('f_city').value,
+      category: document.getElementById('f_category').value,
+      price: parseFloat(document.getElementById('f_price').value),
+      total_tickets: parseInt(document.getElementById('f_total_tickets').value),
+      image: document.getElementById('f_image').value,
+      description: document.getElementById('f_description').value,
+      lineup,
+    };
+
+    const url = editingId ? `/api/events/${editingId}` : '/api/events/';
+    const method = editingId ? 'PATCH' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      const err = await res.json();
+      alert('Error: ' + JSON.stringify(err.detail));
+    }
+  }
+
+  let deleteTargetId = null;
+  function confirmDelete(id, name) {
+    deleteTargetId = id;
+    document.getElementById('deleteEventName').textContent = name;
+    document.getElementById('deleteModal').classList.add('open');
+  }
+
+  async function doDelete() {
+    if (!deleteTargetId) return;
+    const res = await fetch(`/api/events/${deleteTargetId}`, { method: 'DELETE' });
+    if (res.ok || res.status === 204) {
+      window.location.reload();
+    } else {
+      alert('Failed to delete event.');
+    }
+  }
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+</script>
+{% endblock %}
