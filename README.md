@@ -1,23 +1,27 @@
 # 🎵 PulseTix — Musical Events Admin Backend
 
 <p align="center">
+  <img src="assets/pulsetix_banner.svg" alt="PulseTix Banner" width="800" />
+</p>
+
+<p align="center">
   <a href="https://fastapi.tiangolo.com" target="_blank" rel="noreferrer">
-    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/fastapi/fastapi-original.svg" alt="FastAPI" width="50" height="50" style="margin: 0 10px;"/>
-  </a>
+    <img src="https://cdn.simpleicons.org/fastapi/009688" alt="FastAPI" width="40" height="40" />
+  </a>&nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://supabase.com" target="_blank" rel="noreferrer">
-    <img src="https://cdn.simpleicons.org/supabase/3ECF8E" alt="Supabase" width="50" height="50" style="margin: 0 10px;"/>
-  </a>
+    <img src="https://cdn.simpleicons.org/supabase/3ECF8E" alt="Supabase" width="40" height="40" />
+  </a>&nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://www.python.org" target="_blank" rel="noreferrer">
-    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="Python" width="50" height="50" style="margin: 0 10px;"/>
-  </a>
+    <img src="https://cdn.simpleicons.org/python/3776AB" alt="Python" width="40" height="40" />
+  </a>&nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://google.com" target="_blank" rel="noreferrer">
-    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/googlecloud/googlecloud-original.svg" alt="Google Cloud" width="50" height="50" style="margin: 0 10px;"/>
-  </a>
+    <img src="https://cdn.simpleicons.org/googlecloud/4285F4" alt="Google Cloud" width="40" height="40" />
+  </a>&nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://jinja.palletsprojects.com" target="_blank" rel="noreferrer">
-    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jinja/jinja-original.svg" alt="Jinja2" width="50" height="50" style="margin: 0 10px;"/>
-  </a>
+    <img src="https://cdn.simpleicons.org/jinja/B41717" alt="Jinja2" width="40" height="40" />
+  </a>&nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://www.chartjs.org" target="_blank" rel="noreferrer">
-    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/chartjs/chartjs-original.svg" alt="Chart.js" width="50" height="50" style="margin: 0 10px;"/>
+    <img src="https://cdn.simpleicons.org/chartdotjs/FF6384" alt="Chart.js" width="40" height="40" />
   </a>
 </p>
 
